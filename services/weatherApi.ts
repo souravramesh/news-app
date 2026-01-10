@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_KEY = process.env.EXPO_PUBLIC_WEATHER_API_KEY;
-const BASE_URL = "https://api.openweathermap.org/data/3.0/onecall";
+const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 export interface WeatherData {
   temperature: number;
@@ -27,9 +27,8 @@ export const fetchWeather = async (
 ): Promise<WeatherData> => {
   try {
     const response = await axios.get<OpenWeatherResponse>(
-      `${BASE_URL}?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`
+      `${BASE_URL}/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`
     );
-
     const { main, weather, name } = response.data;
 
     return {
