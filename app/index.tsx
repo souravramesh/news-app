@@ -1,11 +1,12 @@
 import NewsCard from "@/components/news/NewsCard";
+import WeatherCard from "@/components/weather/WeatherCard";
 import { spacing } from "@/constants/spacing";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLocation } from "@/hooks/useLocation";
 import { fetchTopNews, NewsArticle, searchNews } from "@/services/newsApi";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StatusBar, StyleSheet, View } from "react-native";
 import {
   ActivityIndicator,
   Button,
@@ -67,14 +68,8 @@ export default function Index() {
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <View style={styles.header}>
-        <Text variant="headlineMedium">
-          {debouncedQuery.trim()
-            ? "Search Results"
-            : `Latest News (${countryCode.toUpperCase()})`}
-        </Text>
-      </View>
-
+      <StatusBar barStyle={theme.dark ? "light-content" : "dark-content"} />
+      <WeatherCard />
       <Searchbar
         placeholder="Search news..."
         onChangeText={setSearchQuery}
@@ -128,7 +123,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   searchbar: {
-    marginBottom: spacing.md,
+    marginVertical: spacing.md,
   },
   listContent: {
     paddingVertical: spacing.md,

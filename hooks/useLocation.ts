@@ -5,6 +5,8 @@ const DEFAULT_COUNTRY = "in";
 
 interface LocationState {
   countryCode: string;
+  latitude: number | null;
+  longitude: number | null;
   isLoading: boolean;
   error: string | null;
 }
@@ -12,6 +14,8 @@ interface LocationState {
 export function useLocation(): LocationState {
   const [state, setState] = useState<LocationState>({
     countryCode: DEFAULT_COUNTRY,
+    latitude: null,
+    longitude: null,
     isLoading: true,
     error: null,
   });
@@ -27,6 +31,8 @@ export function useLocation(): LocationState {
           if (isMounted) {
             setState({
               countryCode: DEFAULT_COUNTRY,
+              latitude: null,
+              longitude: null,
               isLoading: false,
               error: "Location permission denied",
             });
@@ -45,6 +51,8 @@ export function useLocation(): LocationState {
             geocode?.isoCountryCode?.toLowerCase() || DEFAULT_COUNTRY;
           setState({
             countryCode,
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
             isLoading: false,
             error: null,
           });
@@ -53,6 +61,8 @@ export function useLocation(): LocationState {
         if (isMounted) {
           setState({
             countryCode: DEFAULT_COUNTRY,
+            latitude: null,
+            longitude: null,
             isLoading: false,
             error:
               error instanceof Error
