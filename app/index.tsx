@@ -1,13 +1,23 @@
 import NewsCard from "@/components/news/NewsCard";
 import { spacing } from "@/constants/spacing";
-import { fetchTopNews, NewsArticle } from "@/services/newsApi";
+import { useDebounce } from "@/hooks/useDebounce";
+import { fetchTopNews, NewsArticle, searchNews } from "@/services/newsApi";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Text, useTheme } from "react-native-paper";
+import {
+  ActivityIndicator,
+  Button,
+  Searchbar,
+  Text,
+  useTheme,
+} from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
   const theme = useTheme();
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 500);
 
   const {
     data: articles = [],
@@ -17,8 +27,9 @@ export default function Index() {
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: ["news"],
-    queryFn: fetchTopNews,
+    queryKey: ["news", debouncedQuery],
+    queryFn: () =>
+      debouncedQuery.trim() ? searchNews(debouncedQuery) : fetchTopNews(),
   });
 
   const renderItem = ({ item }: { item: NewsArticle }) => (
@@ -27,20 +38,6 @@ export default function Index() {
 
   const keyExtractor = (item: NewsArticle, index: number) =>
     `${item.url}-${index}`;
-
-  if (isLoading) {
-    return (
-      <SafeAreaView
-        style={[
-          styles.centerContainer,
-          { backgroundColor: theme.colors.background },
-        ]}
-      >
-        <ActivityIndicator size="large" />
-        <Text variant="bodyLarge">Loading news...</Text>
-      </SafeAreaView>
-    );
-  }
 
   if (isError) {
     return (
@@ -66,23 +63,42 @@ export default function Index() {
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
       <View style={styles.header}>
-        <Text variant="headlineMedium">Latest News</Text>
+        <Text variant="headlineMedium">
+          {debouncedQuery.trim() ? "Search Results" : "Latest News"}
+        </Text>
       </View>
 
-      <FlatList
-        data={articles}
-        renderItem={renderItem}
-        keyExtractor={keyExtractor}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        refreshing={isRefetching}
-        onRefresh={refetch}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text variant="bodyLarge">No news articles available.</Text>
-          </View>
-        }
+      <Searchbar
+        placeholder="Search news..."
+        onChangeText={setSearchQuery}
+        value={searchQuery}
+        style={styles.searchbar}
       />
+      {isLoading ? (
+        <View style={[styles.centerContainer]}>
+          <ActivityIndicator size="large" />
+          <Text variant="bodyLarge">Loading news...</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={articles}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          refreshing={isRefetching}
+          onRefresh={refetch}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Text variant="bodyLarge">
+                {debouncedQuery.trim()
+                  ? "No articles found for your search."
+                  : "No news articles available."}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -101,6 +117,9 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingVertical: spacing.md,
+  },
+  searchbar: {
+    marginBottom: spacing.md,
   },
   listContent: {
     paddingVertical: spacing.md,

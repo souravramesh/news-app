@@ -27,3 +27,12 @@ export const fetchTopNews = async (): Promise<NewsArticle[]> => {
   );
   return response.data.articles;
 };
+
+export const searchNews = async (query: string): Promise<NewsArticle[]> => {
+  const response = await axios.get<GNewsResponse>(
+    `${BASE_URL}/search?q=${encodeURIComponent(
+      query
+    )}&lang=en&apikey=${API_KEY}`
+  );
+  return response.data.articles;
+};
