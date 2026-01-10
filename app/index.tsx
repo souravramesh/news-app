@@ -4,7 +4,7 @@ import { spacing } from "@/constants/spacing";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useLocation } from "@/hooks/useLocation";
 import { fetchTopNews, NewsArticle, searchNews } from "@/services/newsApi";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { FlatList, StatusBar, StyleSheet, View } from "react-native";
 import {
@@ -23,20 +23,29 @@ export default function Index() {
   const { countryCode, isLoading: isLocationLoading } = useLocation();
 
   const {
-    data: articles = [],
+    data,
     isLoading,
     isError,
     error,
     refetch,
     isRefetching,
-  } = useQuery({
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ["news", debouncedQuery, countryCode],
-    queryFn: () =>
+    queryFn: ({ pageParam = 1 }) =>
       debouncedQuery.trim()
-        ? searchNews(debouncedQuery)
-        : fetchTopNews(countryCode),
+        ? searchNews(debouncedQuery, pageParam)
+        : fetchTopNews(countryCode, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      return lastPage.length > 0 ? allPages.length + 1 : undefined;
+    },
     enabled: !isLocationLoading,
   });
+
+  const articles = data?.pages.flat() || [];
 
   const renderItem = ({ item }: { item: NewsArticle }) => (
     <NewsCard article={item} />
@@ -92,6 +101,19 @@ export default function Index() {
           showsVerticalScrollIndicator={false}
           refreshing={isRefetching}
           onRefresh={refetch}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) {
+              fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" />
+              </View>
+            ) : null
+          }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Text variant="bodyLarge">
@@ -131,6 +153,11 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  footerLoader: {
+    paddingVertical: spacing.md,
     justifyContent: "center",
     alignItems: "center",
   },

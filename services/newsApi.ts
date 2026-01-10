@@ -22,20 +22,24 @@ interface GNewsResponse {
 }
 
 export const fetchTopNews = async (
-  country?: string
+  country?: string,
+  page: number = 1
 ): Promise<NewsArticle[]> => {
   const countryParam = country ? `&country=${country}` : "";
   const response = await axios.get<GNewsResponse>(
-    `${BASE_URL}/top-headlines?category=general&lang=en${countryParam}&apikey=${API_KEY}`
+    `${BASE_URL}/top-headlines?category=general&lang=en${countryParam}&page=${page}&apikey=${API_KEY}`
   );
   return response.data.articles;
 };
 
-export const searchNews = async (query: string): Promise<NewsArticle[]> => {
+export const searchNews = async (
+  query: string,
+  page: number = 1
+): Promise<NewsArticle[]> => {
   const response = await axios.get<GNewsResponse>(
     `${BASE_URL}/search?q=${encodeURIComponent(
       query
-    )}&lang=en&apikey=${API_KEY}`
+    )}&lang=en&page=${page}&apikey=${API_KEY}`
   );
   return response.data.articles;
 };
