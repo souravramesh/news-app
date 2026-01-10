@@ -32,6 +32,6 @@ OPENWEATHER_API_KEY=6b8847491f807f79cb505a12392d1f14
 ## Screenshots
 
 <div style="display: flex; flex-direction: 'row';">
-<img src="./screenshots/1.png" width=48%>
-<img src="./screenshots/2.png" width=48%>
+<img src="./screenshots/1.jpeg" width=30%>
+<img src="./screenshots/2.jpeg" width=30%>
 </div>
