@@ -1,6 +1,7 @@
 import NewsCard from "@/components/news/NewsCard";
 import { spacing } from "@/constants/spacing";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useLocation } from "@/hooks/useLocation";
 import { fetchTopNews, NewsArticle, searchNews } from "@/services/newsApi";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,6 +19,7 @@ export default function Index() {
   const theme = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedQuery = useDebounce(searchQuery, 500);
+  const { countryCode, isLoading: isLocationLoading } = useLocation();
 
   const {
     data: articles = [],
@@ -27,9 +29,12 @@ export default function Index() {
     refetch,
     isRefetching,
   } = useQuery({
-    queryKey: ["news", debouncedQuery],
+    queryKey: ["news", debouncedQuery, countryCode],
     queryFn: () =>
-      debouncedQuery.trim() ? searchNews(debouncedQuery) : fetchTopNews(),
+      debouncedQuery.trim()
+        ? searchNews(debouncedQuery)
+        : fetchTopNews(countryCode),
+    enabled: !isLocationLoading,
   });
 
   const renderItem = ({ item }: { item: NewsArticle }) => (
@@ -64,7 +69,9 @@ export default function Index() {
     >
       <View style={styles.header}>
         <Text variant="headlineMedium">
-          {debouncedQuery.trim() ? "Search Results" : "Latest News"}
+          {debouncedQuery.trim()
+            ? "Search Results"
+            : `Latest News (${countryCode.toUpperCase()})`}
         </Text>
       </View>
 
@@ -74,10 +81,12 @@ export default function Index() {
         value={searchQuery}
         style={styles.searchbar}
       />
-      {isLoading ? (
+      {isLoading || isLocationLoading ? (
         <View style={[styles.centerContainer]}>
           <ActivityIndicator size="large" />
-          <Text variant="bodyLarge">Loading news...</Text>
+          <Text variant="bodyLarge">
+            {isLocationLoading ? "Detecting location..." : "Loading news..."}
+          </Text>
         </View>
       ) : (
         <FlatList

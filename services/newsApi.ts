@@ -21,9 +21,12 @@ interface GNewsResponse {
   articles: NewsArticle[];
 }
 
-export const fetchTopNews = async (): Promise<NewsArticle[]> => {
+export const fetchTopNews = async (
+  country?: string
+): Promise<NewsArticle[]> => {
+  const countryParam = country ? `&country=${country}` : "";
   const response = await axios.get<GNewsResponse>(
-    `${BASE_URL}/top-headlines?category=general&lang=en&apikey=${API_KEY}`
+    `${BASE_URL}/top-headlines?category=general&lang=en${countryParam}&apikey=${API_KEY}`
   );
   return response.data.articles;
 };
